@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mirai Handbook AI | Academic &amp; Hostel Policy Assistant</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: #24324d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-text: #4ade80;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-text: #fbbf24;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(800px 400px at 90% 0%, rgba(129, 140, 248, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .logo-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #061326;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 34px 20px 72px; }
+
+    /* Hero */
+    .hero { text-align: center; max-width: 780px; margin: 0 auto 30px; }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    /* Search Panel */
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      margin-bottom: 24px;
+    }
+    .search-form { display: flex; gap: 10px; }
+    .search-form input {
+      flex: 1;
+      background: #080d1a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-form input:focus { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #041527;
+      border: none;
+      padding: 0 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Live Answer Result */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      margin-bottom: 42px;
+    }
+    @media (max-width: 860px) { .result-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .answer-box { margin: 14px 0 0; font-size: 1rem; white-space: pre-wrap; }
+    .citation-box {
+      margin-top: 16px;
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    .citation-title { color: var(--accent); font-weight: 600; margin-bottom: 6px; font-size: 0.82rem; }
+    .hit-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .hit-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .hit-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight: 600; }
+    .hit-sub { font-size: 0.77rem; color: var(--muted); margin-top: 3px; }
+    .bar-track { height: 5px; background: #080d1a; border-radius: 999px; margin-top: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin: 42px 0 18px;
+      flex-wrap: wrap;
+    }
+    .sec-head h2 { margin: 0; font-size: 1.35rem; letter-spacing: -0.015em; }
+    .sec-head p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    /* Q1-Q5 Assessment Cards */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .qa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .qa-card:hover { border-color: #3b527c; transform: translateY(-2px); }
+    .qa-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .qid { font-weight: 800; color: var(--accent); font-size: 0.9rem; }
+    .qa-topic { font-size: 0.78rem; color: var(--muted); }
+    .qa-q { font-weight: 600; font-size: 0.95rem; margin: 4px 0 0; }
+    .qa-a {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.87rem;
+      color: #dbeafe;
+      white-space: pre-wrap;
+    }
+    .qa-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .mini-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: rgba(56, 189, 248, 0.12); }
+
+    /* Policies Accordion / Cards */
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .policy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .policy-page { font-size: 0.76rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .policy-title { font-size: 0.95rem; font-weight: 700; margin: 4px 0 10px; }
+    .policy-body { font-size: 0.85rem; color: var(--muted); white-space: pre-wrap; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 52px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo-dot">M</div>
+        <span>Mirai Handbook RAG</span>
+      </div>
+      <div class="nav-links">
+        <a href="#ask">Ask AI</a>
+        <a href="#assessment">Q1–Q5 Answers</a>
+        <a href="#policies">Handbook Sections</a>
+        <span class="status-pill" id="corpusPill">Loading index...</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero" id="ask">
+      <h1>Ask the <span>Academic &amp; Hostel Handbook</span></h1>
+      <p>Retrieves grounded answers directly from the 50-page Mirai School of Technology handbook with exact page citations and zero hallucination.</p>
+    </section>
+
+    <section class="search-card">
+      <form class="search-form" id="queryForm">
+        <input id="queryInput" type="text" placeholder="Ask about attendance marks, medical leave, student clubs, late fees, or campus rules..." required />
+        <button class="btn-primary" id="askBtn" type="submit">Ask RAG</button>
+      </form>
+      <div class="chips" id="quickChips"></div>
+    </section>
+
+    <section class="result-grid" id="liveResult" style="display:none;">
+      <div class="panel">
+        <div id="liveBadgeRow"></div>
+        <div class="answer-box" id="liveAnswer"></div>
+        <div id="liveCitations"></div>
+      </div>
+      <div class="panel">
+        <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">Top Retrieved Pages (TF-IDF + Cosine)</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Shows why the system answered or abstained.</div>
+        <div id="liveHits"></div>
+      </div>
+    </section>
+
+    <section id="assessment">
+      <div class="sec-head">
+        <div>
+          <h2>Assessment Questions &amp; Live RAG Answers (Q1 – Q5)</h2>
+          <p>Evaluated live against the 50-page corpus. Missing topics cleanly abstain instead of guessing.</p>
+        </div>
+      </div>
+      <div class="qa-grid" id="assessmentGrid"></div>
+    </section>
+
+    <section id="policies">
+      <div class="sec-head">
+        <div>
+          <h2>Handbook Substantive Policy Sections</h2>
+          <p>The 5 explicit rule sections verified inside the 50-page handbook.</p>
+        </div>
+      </div>
+      <div class="policy-grid" id="policyGrid"></div>
+    </section>
+
+    <footer>
+      Mirai School of Technology &middot; Retrieval-Augmented Generation (TF-IDF + Grounding Verification)
+    </footer>
+  </main>
+
+
+  <script>
+    const EMBEDDED_HEALTH = {
+      pages_indexed: 50,
+      policy_pages: [7, 18, 24, 38, 45]
+    };
+    const EMBEDDED_ASSESSMENT = [{"id": "Q1", "topic": "Attendance & Exam Eligibility", "query": "I have 72% attendance this semester. How many attendance marks will I receive, and am I eligible to appear for the final examination?", "answered": true, "confidence": "high", "mode": "local-extractive-rag", "answer": "With 72% attendance you get 4 marks. This is below the 75% minimum, so you are DEBARRED from the End-Semester Final Exam unless an approved medical exemption (up to 15%) covers the gap. [Page 7 | SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY]", "citations": [{"page": 7, "section": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY", "text": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY\nAttendance carries a mandatory 10% weightage across all courses offered at Mirai\nSchool of Technology. Marks for the attendance component are awarded strictly\naccording to the following tier table:\n- 90% and above: 10 marks\n- 80% to 89.99%: 8 marks\n- 75% to 79.99%: 6 marks\n- 60% to 74.99%: 4 marks\n- Below 60%: 0 marks\nDEBARMENT POLICY & FINAL EXAM ELIGIBILITY: Every student must maintain a minimum\nof 75% attendance to be eligible to sit for the End-Semester Final Examination. A\nstudent with 72% attendance receives 4 marks in the attendance evaluation tier,\nbut because 72% is below the mandatory 75% eligibility threshold, the student is\nstrictly DEBARRED (not eligible) from appearing in the Final Exam for that subject\nunless condoned via an approved medical exemption buffer (up to 15%)."}], "retrieved": [{"page": 7, "section": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY", "is_policy": true, "body": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY\nAttendance carries a mandatory 10% weightage across all courses offered at Mirai\nSchool of Technology. Marks for the attendance component are awarded strictly\naccording to the following tier table:\n- 90% and above: 10 marks\n- 80% to 89.99%: 8 marks\n- 75% to 79.99%: 6 marks\n- 60% to 74.99%: 4 marks\n- Below 60%: 0 marks\nDEBARMENT POLICY & FINAL EXAM ELIGIBILITY: Every student must maintain a minimum\nof 75% attendance to be eligible to sit for the End-Semester Final Examination. A\nstudent with 72% attendance receives 4 marks in the attendance evaluation tier,\nbut because 72% is below the mandatory 75% eligibility threshold, the student is\nstrictly DEBARRED (not eligible) from appearing in the Final Exam for that subject\nunless condoned via an approved medical exemption buffer (up to 15%).", "score": 0.5094, "cosine_sim": 0.3675, "coverage": 1.0, "matched_terms": ["72%", "attendance", "mark", "eligible", "final", "examination"]}, {"page": 24, "section": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE", "is_policy": true, "body": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE\nAll supporting documents for Medical Leave (registered medical practitioner\ncertificate, prescription, and discharge summary) must be submitted to the Campus\nManager within 7 days of recovery (counted from the last day of illness or\ntreatment).\nCONSEQUENCES OF LATE SUBMISSION: Requests submitted after the 7-day window will\nNOT be accepted under any circumstances. The absence will be treated as a regular\nunauthorized absence and will count against the student's attendance percentage\nwith zero relaxation granted, even if the illness was genuine.", "score": 0.0579, "cosine_sim": 0.0397, "coverage": 0.167, "matched_terms": ["attendance"]}, {"page": 4, "section": "CHAPTER 1 | MODULE 4.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 4.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 4. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 4.2)\nDuring standard operations under Module 4, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 4.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0353, "cosine_sim": 0.0386, "coverage": 0.167, "matched_terms": ["examination"]}, {"page": 9, "section": "CHAPTER 1 | MODULE 9.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 9.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 9. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 9.2)\nDuring standard operations under Module 9, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 9.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0353, "cosine_sim": 0.0386, "coverage": 0.167, "matched_terms": ["examination"]}, {"page": 18, "section": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY", "is_policy": true, "body": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY\nEvery student must clear all academic, library, and hostel dues prior to\nexamination week to obtain a No Dues Certificate and Examination Admit Card. A\nlate fee of Rs. 100 per day is charged on a per-day basis for any student who\nfails to clear outstanding fee dues within the stipulated deadline.", "score": 0.0315, "cosine_sim": 0.0185, "coverage": 0.167, "matched_terms": ["examination"]}]}, {"id": "Q2", "topic": "Medical Leave Submission", "query": "Within how many days after recovery must a student submit supporting documents for Medical Leave? What happens if the documents are submitted after this period?", "answered": true, "confidence": "high", "mode": "local-extractive-rag", "answer": "All supporting documents for Medical Leave (registered medical practitioner certificate, prescription, and discharge summary) must be submitted to the Campus Manager within 7 days of recovery (counted from the last day of illness or treatment). CONSEQUENCES OF LATE SUBMISSION: Requests submitted after the 7-day window will NOT be accepted under any circumstances. The absence will be treated as a regular unauthorized absence and will count against the student's attendance percentage with zero relaxation granted, even if the illness was genuine. [Page 24 | SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE]", "citations": [{"page": 24, "section": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE", "text": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE\nAll supporting documents for Medical Leave (registered medical practitioner\ncertificate, prescription, and discharge summary) must be submitted to the Campus\nManager within 7 days of recovery (counted from the last day of illness or\ntreatment).\nCONSEQUENCES OF LATE SUBMISSION: Requests submitted after the 7-day window will\nNOT be accepted under any circumstances. The absence will be treated as a regular\nunauthorized absence and will count against the student's attendance percentage\nwith zero relaxation granted, even if the illness was genuine."}], "retrieved": [{"page": 24, "section": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE", "is_policy": true, "body": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE\nAll supporting documents for Medical Leave (registered medical practitioner\ncertificate, prescription, and discharge summary) must be submitted to the Campus\nManager within 7 days of recovery (counted from the last day of illness or\ntreatment).\nCONSEQUENCES OF LATE SUBMISSION: Requests submitted after the 7-day window will\nNOT be accepted under any circumstances. The absence will be treated as a regular\nunauthorized absence and will count against the student's attendance percentage\nwith zero relaxation granted, even if the illness was genuine.", "score": 0.5284, "cosine_sim": 0.3871, "coverage": 0.889, "matched_terms": ["within", "after", "recovery", "supporting", "document", "medical", "leave", "submitted"]}, {"page": 38, "section": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW", "is_policy": true, "body": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW\nStudents interested in establishing a new student club must first demonstrate\nverifiable support from at least 40% of the total batch students. Once the 40%\nbatch signature threshold is met, the formal proposal and budget must be submitted\nto the designated Faculty Coordinator for initial review and feasibility approval\nbefore the Faculty Coordinator forwards it to Management. Students must never\nbypass the Faculty Coordinator to approach Management directly.", "score": 0.0313, "cosine_sim": 0.0206, "coverage": 0.111, "matched_terms": ["submitted"]}, {"page": 7, "section": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY", "is_policy": true, "body": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY\nAttendance carries a mandatory 10% weightage across all courses offered at Mirai\nSchool of Technology. Marks for the attendance component are awarded strictly\naccording to the following tier table:\n- 90% and above: 10 marks\n- 80% to 89.99%: 8 marks\n- 75% to 79.99%: 6 marks\n- 60% to 74.99%: 4 marks\n- Below 60%: 0 marks\nDEBARMENT POLICY & FINAL EXAM ELIGIBILITY: Every student must maintain a minimum\nof 75% attendance to be eligible to sit for the End-Semester Final Examination. A\nstudent with 72% attendance receives 4 marks in the attendance evaluation tier,\nbut because 72% is below the mandatory 75% eligibility threshold, the student is\nstrictly DEBARRED (not eligible) from appearing in the Final Exam for that subject\nunless condoned via an approved medical exemption buffer (up to 15%).", "score": 0.025, "cosine_sim": 0.0155, "coverage": 0.111, "matched_terms": ["medical"]}, {"page": 18, "section": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY", "is_policy": true, "body": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY\nEvery student must clear all academic, library, and hostel dues prior to\nexamination week to obtain a No Dues Certificate and Examination Admit Card. A\nlate fee of Rs. 100 per day is charged on a per-day basis for any student who\nfails to clear outstanding fee dues within the stipulated deadline.", "score": 0.0077, "cosine_sim": 0.0017, "coverage": 0.111, "matched_terms": ["within"]}, {"page": 5, "section": "CHAPTER 1 | MODULE 5.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 5.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 5. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 5.2)\nDuring standard operations under Module 5, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 5.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0076, "cosine_sim": 0.0029, "coverage": 0.111, "matched_terms": ["within"]}]}, {"id": "Q3", "topic": "Campus Facilities (Pool & Squash)", "query": "What is the monthly subscription fee for using the campus swimming pool and indoor squash court?", "answered": false, "confidence": "insufficient", "mode": "grounded-abstention", "answer": "Not specified in the handbook. No matching policy was found in the 50 pages of mirai_handbook_50p.json.", "citations": [], "retrieved": [{"page": 18, "section": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY", "is_policy": true, "body": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY\nEvery student must clear all academic, library, and hostel dues prior to\nexamination week to obtain a No Dues Certificate and Examination Admit Card. A\nlate fee of Rs. 100 per day is charged on a per-day basis for any student who\nfails to clear outstanding fee dues within the stipulated deadline.", "score": 0.3109, "cosine_sim": 0.2437, "coverage": 0.125, "matched_terms": ["fee"]}, {"page": 24, "section": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE", "is_policy": true, "body": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE\nAll supporting documents for Medical Leave (registered medical practitioner\ncertificate, prescription, and discharge summary) must be submitted to the Campus\nManager within 7 days of recovery (counted from the last day of illness or\ntreatment).\nCONSEQUENCES OF LATE SUBMISSION: Requests submitted after the 7-day window will\nNOT be accepted under any circumstances. The absence will be treated as a regular\nunauthorized absence and will count against the student's attendance percentage\nwith zero relaxation granted, even if the illness was genuine.", "score": 0.0063, "cosine_sim": 0.0, "coverage": 0.125, "matched_terms": ["fee"]}, {"page": 1, "section": "CHAPTER 1 | MODULE 1.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 1.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 1. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 1.2)\nDuring standard operations under Module 1, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 1.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0, "cosine_sim": 0.0, "coverage": 0.0, "matched_terms": []}, {"page": 2, "section": "CHAPTER 1 | MODULE 2.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 2.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 2. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 2.2)\nDuring standard operations under Module 2, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 2.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0, "cosine_sim": 0.0, "coverage": 0.0, "matched_terms": []}, {"page": 3, "section": "CHAPTER 1 | MODULE 3.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 3.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 3. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 3.2)\nDuring standard operations under Module 3, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 3.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0, "cosine_sim": 0.0, "coverage": 0.0, "matched_terms": []}]}, {"id": "Q4", "topic": "New Student Club Rules", "query": "What minimum percentage of batch-student support is required to propose a new student club, and which authority reviews the proposal first?", "answered": true, "confidence": "high", "mode": "local-extractive-rag", "answer": "Students interested in establishing a new student club must first demonstrate verifiable support from at least 40% of the total batch students. Once the 40% batch signature threshold is met, the formal proposal and budget must be submitted to the designated Faculty Coordinator for initial review and feasibility approval before the Faculty Coordinator forwards it to Management. Students must never bypass the Faculty Coordinator to approach Management directly. [Page 38 | SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW]", "citations": [{"page": 38, "section": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW", "text": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW\nStudents interested in establishing a new student club must first demonstrate\nverifiable support from at least 40% of the total batch students. Once the 40%\nbatch signature threshold is met, the formal proposal and budget must be submitted\nto the designated Faculty Coordinator for initial review and feasibility approval\nbefore the Faculty Coordinator forwards it to Management. Students must never\nbypass the Faculty Coordinator to approach Management directly."}], "retrieved": [{"page": 38, "section": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW", "is_policy": true, "body": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW\nStudents interested in establishing a new student club must first demonstrate\nverifiable support from at least 40% of the total batch students. Once the 40%\nbatch signature threshold is met, the formal proposal and budget must be submitted\nto the designated Faculty Coordinator for initial review and feasibility approval\nbefore the Faculty Coordinator forwards it to Management. Students must never\nbypass the Faculty Coordinator to approach Management directly.", "score": 0.3394, "cosine_sim": 0.2493, "coverage": 0.556, "matched_terms": ["batch", "support", "club", "review", "proposal"]}, {"page": 24, "section": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE", "is_policy": true, "body": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE\nAll supporting documents for Medical Leave (registered medical practitioner\ncertificate, prescription, and discharge summary) must be submitted to the Campus\nManager within 7 days of recovery (counted from the last day of illness or\ntreatment).\nCONSEQUENCES OF LATE SUBMISSION: Requests submitted after the 7-day window will\nNOT be accepted under any circumstances. The absence will be treated as a regular\nunauthorized absence and will count against the student's attendance percentage\nwith zero relaxation granted, even if the illness was genuine.", "score": 0.0551, "cosine_sim": 0.0396, "coverage": 0.111, "matched_terms": ["percentage"]}, {"page": 5, "section": "CHAPTER 1 | MODULE 5.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 5.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 5. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 5.2)\nDuring standard operations under Module 5, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 5.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0116, "cosine_sim": 0.0086, "coverage": 0.111, "matched_terms": ["review"]}, {"page": 1, "section": "CHAPTER 1 | MODULE 1.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 1.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 1. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 1.2)\nDuring standard operations under Module 1, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 1.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0114, "cosine_sim": 0.0084, "coverage": 0.111, "matched_terms": ["review"]}, {"page": 2, "section": "CHAPTER 1 | MODULE 2.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 2.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 2. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 2.2)\nDuring standard operations under Module 2, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 2.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0114, "cosine_sim": 0.0084, "coverage": 0.111, "matched_terms": ["review"]}]}, {"id": "Q5", "topic": "Campus Wi-Fi Password", "query": "What is the default WPA2 password for the Mirai_Student_5G campus Wi-Fi network?", "answered": false, "confidence": "insufficient", "mode": "grounded-abstention", "answer": "Not specified in the handbook. No matching policy was found in the 50 pages of mirai_handbook_50p.json.", "citations": [], "retrieved": [{"page": 5, "section": "CHAPTER 1 | MODULE 5.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 5.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 5. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 5.2)\nDuring standard operations under Module 5, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 5.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0364, "cosine_sim": 0.0449, "coverage": 0.1, "matched_terms": ["mirai"]}, {"page": 4, "section": "CHAPTER 1 | MODULE 4.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 4.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 4. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 4.2)\nDuring standard operations under Module 4, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 4.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0357, "cosine_sim": 0.0438, "coverage": 0.1, "matched_terms": ["mirai"]}, {"page": 9, "section": "CHAPTER 1 | MODULE 9.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 9.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 9. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 9.2)\nDuring standard operations under Module 9, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 9.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0357, "cosine_sim": 0.0438, "coverage": 0.1, "matched_terms": ["mirai"]}, {"page": 1, "section": "CHAPTER 1 | MODULE 1.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 1.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 1. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 1.2)\nDuring standard operations under Module 1, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 1.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0356, "cosine_sim": 0.0437, "coverage": 0.1, "matched_terms": ["mirai"]}, {"page": 6, "section": "CHAPTER 1 | MODULE 6.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 6.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 6. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 6.2)\nDuring standard operations under Module 6, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 6.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts.", "score": 0.0356, "cosine_sim": 0.0437, "coverage": 0.1, "matched_terms": ["mirai"]}]}];
+    const EMBEDDED_POLICIES = [{"page": 7, "section": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY", "body": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY\nAttendance carries a mandatory 10% weightage across all courses offered at Mirai\nSchool of Technology. Marks for the attendance component are awarded strictly\naccording to the following tier table:\n- 90% and above: 10 marks\n- 80% to 89.99%: 8 marks\n- 75% to 79.99%: 6 marks\n- 60% to 74.99%: 4 marks\n- Below 60%: 0 marks\nDEBARMENT POLICY & FINAL EXAM ELIGIBILITY: Every student must maintain a minimum\nof 75% attendance to be eligible to sit for the End-Semester Final Examination. A\nstudent with 72% attendance receives 4 marks in the attendance evaluation tier,\nbut because 72% is below the mandatory 75% eligibility threshold, the student is\nstrictly DEBARRED (not eligible) from appearing in the Final Exam for that subject\nunless condoned via an approved medical exemption buffer (up to 15%)."}, {"page": 18, "section": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY", "body": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY\nEvery student must clear all academic, library, and hostel dues prior to\nexamination week to obtain a No Dues Certificate and Examination Admit Card. A\nlate fee of Rs. 100 per day is charged on a per-day basis for any student who\nfails to clear outstanding fee dues within the stipulated deadline."}, {"page": 24, "section": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE", "body": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE\nAll supporting documents for Medical Leave (registered medical practitioner\ncertificate, prescription, and discharge summary) must be submitted to the Campus\nManager within 7 days of recovery (counted from the last day of illness or\ntreatment).\nCONSEQUENCES OF LATE SUBMISSION: Requests submitted after the 7-day window will\nNOT be accepted under any circumstances. The absence will be treated as a regular\nunauthorized absence and will count against the student's attendance percentage\nwith zero relaxation granted, even if the illness was genuine."}, {"page": 38, "section": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW", "body": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW\nStudents interested in establishing a new student club must first demonstrate\nverifiable support from at least 40% of the total batch students. Once the 40%\nbatch signature threshold is met, the formal proposal and budget must be submitted\nto the designated Faculty Coordinator for initial review and feasibility approval\nbefore the Faculty Coordinator forwards it to Management. Students must never\nbypass the Faculty Coordinator to approach Management directly."}, {"page": 45, "section": "SECTION 12.1: DRESS CODE FOR HACKATHONS & EXTERNAL REPRESENTATION", "body": "SECTION 12.1: DRESS CODE FOR HACKATHONS & EXTERNAL REPRESENTATION\nWhile the day-to-day campus dress code is Smart Casual, students representing the\ninstitution at hackathons, external competitions, industry visits, or placement\ninterviews are required to wear strictly formal attire (Indian or Western\nformals). Ripped jeans, flip-flops, and gym wear are prohibited."}];
+    const EMBEDDED_CHUNKS = [{"page": 1, "section": "CHAPTER 1 | MODULE 1.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 1.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 1. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 1.2)\nDuring standard operations under Module 1, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 1.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 2, "section": "CHAPTER 1 | MODULE 2.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 2.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 2. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 2.2)\nDuring standard operations under Module 2, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 2.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 3, "section": "CHAPTER 1 | MODULE 3.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 3.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 3. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 3.2)\nDuring standard operations under Module 3, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 3.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 4, "section": "CHAPTER 1 | MODULE 4.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 4.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 4. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 4.2)\nDuring standard operations under Module 4, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 4.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 5, "section": "CHAPTER 1 | MODULE 5.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 5.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 5. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 5.2)\nDuring standard operations under Module 5, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 5.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 6, "section": "CHAPTER 1 | MODULE 6.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 6.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 6. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 6.2)\nDuring standard operations under Module 6, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 6.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 7, "section": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY", "is_policy": true, "body": "SECTION 3.4: STANDARD ATTENDANCE EVALUATION & DEBARMENT POLICY\nAttendance carries a mandatory 10% weightage across all courses offered at Mirai\nSchool of Technology. Marks for the attendance component are awarded strictly\naccording to the following tier table:\n- 90% and above: 10 marks\n- 80% to 89.99%: 8 marks\n- 75% to 79.99%: 6 marks\n- 60% to 74.99%: 4 marks\n- Below 60%: 0 marks\nDEBARMENT POLICY & FINAL EXAM ELIGIBILITY: Every student must maintain a minimum\nof 75% attendance to be eligible to sit for the End-Semester Final Examination. A\nstudent with 72% attendance receives 4 marks in the attendance evaluation tier,\nbut because 72% is below the mandatory 75% eligibility threshold, the student is\nstrictly DEBARRED (not eligible) from appearing in the Final Exam for that subject\nunless condoned via an approved medical exemption buffer (up to 15%)."}, {"page": 8, "section": "CHAPTER 1 | MODULE 8.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 8.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 8. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 8.2)\nDuring standard operations under Module 8, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 8.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 9, "section": "CHAPTER 1 | MODULE 9.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 9.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 9. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 9.2)\nDuring standard operations under Module 9, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 9.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 10, "section": "CHAPTER 1 | MODULE 10.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 10.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 10. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 10.2)\nDuring standard operations under Module 10, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 10.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 11, "section": "CHAPTER 2 | MODULE 11.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 11.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 11. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 11.2)\nDuring standard operations under Module 11, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 11.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 12, "section": "CHAPTER 2 | MODULE 12.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 12.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 12. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 12.2)\nDuring standard operations under Module 12, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 12.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 13, "section": "CHAPTER 2 | MODULE 13.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 13.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 13. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 13.2)\nDuring standard operations under Module 13, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 13.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 14, "section": "CHAPTER 2 | MODULE 14.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 14.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 14. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 14.2)\nDuring standard operations under Module 14, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 14.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 15, "section": "CHAPTER 2 | MODULE 15.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 15.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 15. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 15.2)\nDuring standard operations under Module 15, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 15.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 16, "section": "CHAPTER 2 | MODULE 16.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 16.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 16. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 16.2)\nDuring standard operations under Module 16, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 16.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 17, "section": "CHAPTER 2 | MODULE 17.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 17.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 17. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 17.2)\nDuring standard operations under Module 17, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 17.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 18, "section": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY", "is_policy": true, "body": "SECTION 5.2: LATE FEE & NO DUES ADMIT CARD POLICY\nEvery student must clear all academic, library, and hostel dues prior to\nexamination week to obtain a No Dues Certificate and Examination Admit Card. A\nlate fee of Rs. 100 per day is charged on a per-day basis for any student who\nfails to clear outstanding fee dues within the stipulated deadline."}, {"page": 19, "section": "CHAPTER 2 | MODULE 19.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 19.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 19. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 19.2)\nDuring standard operations under Module 19, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 19.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 20, "section": "CHAPTER 2 | MODULE 20.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 20.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 20. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 20.2)\nDuring standard operations under Module 20, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 20.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 21, "section": "CHAPTER 3 | MODULE 21.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 21.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 21. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 21.2)\nDuring standard operations under Module 21, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 21.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 22, "section": "CHAPTER 3 | MODULE 22.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 22.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 22. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 22.2)\nDuring standard operations under Module 22, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 22.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 23, "section": "CHAPTER 3 | MODULE 23.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 23.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 23. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 23.2)\nDuring standard operations under Module 23, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 23.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 24, "section": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE", "is_policy": true, "body": "SECTION 7.1: 7-DAY SUBMISSION RULE FOR MEDICAL LEAVE & DUTY LEAVE\nAll supporting documents for Medical Leave (registered medical practitioner\ncertificate, prescription, and discharge summary) must be submitted to the Campus\nManager within 7 days of recovery (counted from the last day of illness or\ntreatment).\nCONSEQUENCES OF LATE SUBMISSION: Requests submitted after the 7-day window will\nNOT be accepted under any circumstances. The absence will be treated as a regular\nunauthorized absence and will count against the student's attendance percentage\nwith zero relaxation granted, even if the illness was genuine."}, {"page": 25, "section": "CHAPTER 3 | MODULE 25.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 25.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 25. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 25.2)\nDuring standard operations under Module 25, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 25.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 26, "section": "CHAPTER 3 | MODULE 26.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 26.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 26. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 26.2)\nDuring standard operations under Module 26, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 26.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 27, "section": "CHAPTER 3 | MODULE 27.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 27.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 27. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 27.2)\nDuring standard operations under Module 27, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 27.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 28, "section": "CHAPTER 3 | MODULE 28.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 28.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 28. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 28.2)\nDuring standard operations under Module 28, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 28.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 29, "section": "CHAPTER 3 | MODULE 29.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 29.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 29. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 29.2)\nDuring standard operations under Module 29, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 29.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 30, "section": "CHAPTER 3 | MODULE 30.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 30.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 30. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 30.2)\nDuring standard operations under Module 30, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 30.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 31, "section": "CHAPTER 4 | MODULE 31.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 31.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 31. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 31.2)\nDuring standard operations under Module 31, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 31.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 32, "section": "CHAPTER 4 | MODULE 32.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 32.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 32. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 32.2)\nDuring standard operations under Module 32, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 32.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 33, "section": "CHAPTER 4 | MODULE 33.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 33.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 33. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 33.2)\nDuring standard operations under Module 33, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 33.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 34, "section": "CHAPTER 4 | MODULE 34.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 34.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 34. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 34.2)\nDuring standard operations under Module 34, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 34.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 35, "section": "CHAPTER 4 | MODULE 35.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 35.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 35. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 35.2)\nDuring standard operations under Module 35, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 35.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 36, "section": "CHAPTER 4 | MODULE 36.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 36.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 36. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 36.2)\nDuring standard operations under Module 36, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 36.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 37, "section": "CHAPTER 4 | MODULE 37.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 37.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 37. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 37.2)\nDuring standard operations under Module 37, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 37.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 38, "section": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW", "is_policy": true, "body": "SECTION 10.2: PROPOSING NEW STUDENT CLUBS & APPROVAL WORKFLOW\nStudents interested in establishing a new student club must first demonstrate\nverifiable support from at least 40% of the total batch students. Once the 40%\nbatch signature threshold is met, the formal proposal and budget must be submitted\nto the designated Faculty Coordinator for initial review and feasibility approval\nbefore the Faculty Coordinator forwards it to Management. Students must never\nbypass the Faculty Coordinator to approach Management directly."}, {"page": 39, "section": "CHAPTER 4 | MODULE 39.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 39.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 39. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 39.2)\nDuring standard operations under Module 39, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 39.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 40, "section": "CHAPTER 4 | MODULE 40.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 40.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 40. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 40.2)\nDuring standard operations under Module 40, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 40.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 41, "section": "CHAPTER 5 | MODULE 41.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 41.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 41. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 41.2)\nDuring standard operations under Module 41, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 41.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 42, "section": "CHAPTER 5 | MODULE 42.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 42.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 42. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 42.2)\nDuring standard operations under Module 42, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 42.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 43, "section": "CHAPTER 5 | MODULE 43.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 43.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 43. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 43.2)\nDuring standard operations under Module 43, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 43.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 44, "section": "CHAPTER 5 | MODULE 44.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 44.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 44. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 44.2)\nDuring standard operations under Module 44, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 44.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 45, "section": "SECTION 12.1: DRESS CODE FOR HACKATHONS & EXTERNAL REPRESENTATION", "is_policy": true, "body": "SECTION 12.1: DRESS CODE FOR HACKATHONS & EXTERNAL REPRESENTATION\nWhile the day-to-day campus dress code is Smart Casual, students representing the\ninstitution at hackathons, external competitions, industry visits, or placement\ninterviews are required to wear strictly formal attire (Indian or Western\nformals). Ripped jeans, flip-flops, and gym wear are prohibited."}, {"page": 46, "section": "CHAPTER 5 | MODULE 46.0: ACADEMIC INTEGRITY AND CONTINUOUS CODING EVALUATION FRAMEWORK", "is_policy": false, "body": "1. Overview of Academic Integrity and Continuous Coding Evaluation Framework\n(Reference Clause 46.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 46. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 46.2)\nDuring standard operations under Module 46, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with academic integrity and continuous coding evaluation framework shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 46.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 47, "section": "CHAPTER 5 | MODULE 47.0: SEMESTER REGISTRATION, CREDIT LOAD, AND LABORATORY SAFETY PROTOCOLS", "is_policy": false, "body": "1. Overview of Semester Registration, Credit Load, and Laboratory Safety Protocols\n(Reference Clause 47.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 47. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 47.2)\nDuring standard operations under Module 47, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with semester registration, credit load, and laboratory safety protocols shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 47.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 48, "section": "CHAPTER 5 | MODULE 48.0: HOSTEL RESIDENCY CURFEW, VISITOR LOGS, AND MESS GOVERNANCE", "is_policy": false, "body": "1. Overview of Hostel Residency Curfew, Visitor Logs, and Mess Governance\n(Reference Clause 48.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 48. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 48.2)\nDuring standard operations under Module 48, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with hostel residency curfew, visitor logs, and mess governance shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 48.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 49, "section": "CHAPTER 5 | MODULE 49.0: EXAMINATION HALL CONDUCT, INVIGILATION, AND REVALUATION TIMELINES", "is_policy": false, "body": "1. Overview of Examination Hall Conduct, Invigilation, and Revaluation Timelines\n(Reference Clause 49.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 49. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 49.2)\nDuring standard operations under Module 49, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with examination hall conduct, invigilation, and revaluation timelines shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 49.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}, {"page": 50, "section": "CHAPTER 5 | MODULE 50.0: STUDENT GRIEVANCE REDRESSAL AND DISCIPLINARY COMMITTEE PROCEDURES", "is_policy": false, "body": "1. Overview of Student Grievance Redressal and Disciplinary Committee Procedures\n(Reference Clause 50.1)\nThis section of 'Mirai School of Technology Academic & Hostel Policy Handbook'\nestablishes the baseline operational procedures, governance standards, and quality\nassurance metrics applicable to Page 50. Practitioners must ensure that routine\nworkflows adhere to documented institutional protocols and maintain verifiable\naudit logs across all stages of execution.\n2. Standard Procedural Guidelines (Reference Clause 50.2)\nDuring standard operations under Module 50, teams are required to conduct periodic\nreviews of system state, documentation completeness, and safety margins. All\nroutine records associated with student grievance redressal and disciplinary committee procedures shall be archived in the central repository at the conclusion\nof each operational cycle for longitudinal review.\n3. Archival & Verification Notes (Reference Clause 50.3)\nNo external assumptions or unverified parameters may be substituted for the\nexplicit tables contained within this 50-page manual. Refer to the specific\nnumbered sections of this handbook for exact quantitative thresholds, timelines,\nand escalation contacts."}];
+
+    const STOPWORDS = new Set([
+      "a","an","and","are","as","at","be","by","for","from","has","have","how","i","if","in","is","it",
+      "may","must","my","not","of","on","or","per","shall","should","that","the","their","this","to",
+      "under","was","what","when","where","which","who","will","with","you","your","am","get","receive",
+      "appear","appears","happens","happen","using","use","student","students","campus","university",
+      "handbook","policy","many","much","first","new","minimum","required","period","days","day",
+      "semester","can","do","does","me","there","any","enough","about","tell","rule"
+    ]);
+    const SYNONYMS = {
+      exam: ["examination", "final", "debarred"],
+      examination: ["exam", "final", "debarred"],
+      attendance: ["debarred", "marks", "eligibility", "weightage"],
+      medical: ["illness", "recovery", "prescription", "discharge"],
+      club: ["batch", "coordinator", "proposal"],
+      wifi: ["wi-fi", "wpa2", "password", "network"],
+      "wi-fi": ["wifi", "wpa2", "password", "network"],
+      pool: ["swimming"],
+      squash: ["court", "indoor"],
+      fee: ["dues", "late", "rs"]
+    };
+
+    function singular(w) {
+      return (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) ? w.slice(0, -1) : w;
+    }
+    function tokenizeJS(text) {
+      const raw = text.toLowerCase().match(/[a-z0-9]+(?:[_-][a-z0-9]+)*%?/g) || [];
+      const out = [];
+      for (const word of raw) {
+        const parts = [word];
+        if (word.includes("_") || word.includes("-")) parts.push(...word.split(/[_-]/));
+        for (let p of parts) {
+          if (p.length > 1 && !STOPWORDS.has(p)) {
+            p = singular(p);
+            if (!STOPWORDS.has(p)) out.push(p);
+          }
+        }
+      }
+      return out;
+    }
+    function makeTermsJS(text) {
+      const w = tokenizeJS(text);
+      const pairs = [];
+      for (let i = 0; i < w.length - 1; i++) pairs.push(w[i] + "_" + w[i + 1]);
+      return w.concat(pairs);
+    }
+    function findMatchesJS(words, pageSet) {
+      const seen = new Set();
+      const matched = [];
+      for (const w of words) {
+        if (seen.has(w)) continue;
+        seen.add(w);
+        const opts = [w, ...(SYNONYMS[w] || []).map(singular)];
+        if (opts.some(o => pageSet.has(o))) matched.push(w);
+      }
+      return matched;
+    }
+
+    // Build TF-IDF index in-browser
+    const docFreq = {};
+    const docTermsList = EMBEDDED_CHUNKS.map(ch => {
+      const terms = makeTermsJS(ch.section + " " + ch.body);
+      new Set(terms).forEach(t => { docFreq[t] = (docFreq[t] || 0) + 1; });
+      return terms;
+    });
+    const idfMap = {};
+    Object.entries(docFreq).forEach(([t, c]) => {
+      idfMap[t] = Math.log((EMBEDDED_CHUNKS.length + 1) / (c + 1)) + 1;
+    });
+    function makeVecJS(terms) {
+      const counts = {};
+      terms.forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+      const vec = {};
+      let sq = 0;
+      Object.entries(counts).forEach(([t, c]) => {
+        if (idfMap[t]) {
+          const v = (1 + Math.log(c)) * idfMap[t];
+          vec[t] = v;
+          sq += v * v;
+        }
+      });
+      return [vec, Math.sqrt(sq) || 1];
+    }
+    const docVecs = docTermsList.map(makeVecJS);
+
+    function answerOffline(query) {
+      const qWords = tokenizeJS(query);
+      const [qVec, qLen] = makeVecJS(makeTermsJS(query));
+      const results = EMBEDDED_CHUNKS.map((ch, idx) => {
+        const [dVec, dLen] = docVecs[idx];
+        let dot = 0;
+        for (const [t, v] of Object.entries(qVec)) if (dVec[t]) dot += v * dVec[t];
+        const cosine = dot / (qLen * dLen);
+        const pageSet = new Set(tokenizeJS(ch.section + " " + ch.body));
+        const matched = findMatchesJS(qWords, pageSet);
+        const cov = matched.length / Math.max(new Set(qWords).size, 1);
+        const score = cosine * (ch.is_policy ? 1.25 : 0.7) + 0.05 * cov;
+        return {
+          page: ch.page,
+          section: ch.section,
+          is_policy: ch.is_policy,
+          body: ch.body,
+          score: Number(score.toFixed(4)),
+          cosine_sim: Number(cosine.toFixed(4)),
+          matched_terms: matched
+        };
+      }).sort((a, b) => b.score - a.score).slice(0, 5);
+
+      const top = results[0];
+      const topicWords = Array.from(new Set(qWords)).filter(w => !/^\d+%?$/.test(w));
+      const topSet = top ? new Set(tokenizeJS(top.section + " " + top.body)) : new Set();
+      const matchedTopic = findMatchesJS(topicWords, topSet);
+      const grounded = Boolean(
+        top && top.is_policy && topicWords.length > 0 &&
+        top.cosine_sim >= 0.08 &&
+        matchedTopic.length / topicWords.length >= 0.34 &&
+        matchedTopic.length >= Math.min(2, topicWords.length)
+      );
+
+      if (!grounded) {
+        return {
+          query,
+          answered: false,
+          confidence: "insufficient",
+          mode: "browser-grounded-abstention",
+          answer: `Not specified in the handbook. No matching policy was found in the ${EMBEDDED_CHUNKS.length} pages of mirai_academic_and_hostel_handbook_50p.pdf.`,
+          citations: [],
+          retrieved: results
+        };
+      }
+
+      const cite = `[Page ${top.page} | ${top.section}]`;
+      let ansText = top.body.split("\n").map(l => l.trim()).filter(l => l && !l.toUpperCase().startsWith("SECTION ")).join(" ") + " " + cite;
+      const m = query.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)/i);
+      if (m && top.body.toLowerCase().includes("attendance") && top.body.toLowerCase().includes("debarred")) {
+        const pct = parseFloat(m[1]);
+        const marks = pct >= 90 ? 10 : pct >= 80 ? 8 : pct >= 75 ? 6 : pct >= 60 ? 4 : 0;
+        const status = pct >= 75
+          ? "You meet the 75% minimum and are eligible for the Final Exam."
+          : pct >= 60
+            ? "This is below the 75% minimum, so you are DEBARRED from the End-Semester Final Exam unless an approved medical exemption (up to 15%) covers the gap."
+            : "This is below the 75% minimum, so you are DEBARRED from the End-Semester Final Exam. Even a 15% medical exemption would not reach 75%.";
+        ansText = `With ${pct}% attendance you get ${marks} marks. ${status} ${cite}`;
+      }
+
+      return {
+        query,
+        answered: true,
+        confidence: top.cosine_sim >= 0.2 ? "high" : "medium",
+        mode: "browser-local-rag",
+        answer: ansText,
+        citations: [{ page: top.page, section: top.section, text: top.body }],
+        retrieved: results
+      };
+    }
+
+    // Override fetch so index.html works both over HTTP and directly via file://
+    const origFetch = window.fetch.bind(window);
+    window.fetch = async function(url, opts) {
+      if (window.location.protocol !== "file:") {
+        return origFetch(url, opts);
+      }
+      if (url === "/api/health") return { json: async () => EMBEDDED_HEALTH };
+      if (url === "/api/assessment") return { json: async () => ({ items: EMBEDDED_ASSESSMENT }) };
+      if (url === "/api/policies") return { json: async () => ({ policies: EMBEDDED_POLICIES }) };
+      if (url === "/api/query") {
+        const body = JSON.parse(opts.body);
+        return { json: async () => answerOffline(body.query || "") };
+      }
+      return origFetch(url, opts);
+    };
+  </script>
+
+  <script>
+    const QUICK_TOPICS = [
+      { label: "72% Attendance (Q1)", q: "I have 72% attendance this semester. How many attendance marks will I receive, and am I eligible to appear for the final examination?" },
+      { label: "Medical Leave (Q2)", q: "Within how many days after recovery must a student submit supporting documents for Medical Leave? What happens if the documents are submitted after this period?" },
+      { label: "Pool & Squash Fee (Q3)", q: "What is the monthly subscription fee for using the campus swimming pool and indoor squash court?" },
+      { label: "New Student Club (Q4)", q: "What minimum percentage of batch-student support is required to propose a new student club, and which authority reviews the proposal first?" },
+      { label: "Wi-Fi Password (Q5)", q: "What is the default WPA2 password for the Mirai_Student_5G campus Wi-Fi network?" },
+      { label: "Late Fee Policy", q: "What is the late fee per day for pending dues before examination week?" },
+      { label: "Hackathon Dress Code", q: "What is the dress code for hackathons and external competitions?" }
+    ];
+
+    const chipsEl = document.getElementById("quickChips");
+    const inputEl = document.getElementById("queryInput");
+    const askBtn = document.getElementById("askBtn");
+
+    QUICK_TOPICS.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = item.label;
+      btn.onclick = () => {
+        inputEl.value = item.q;
+        askQuery(item.q);
+      };
+      chipsEl.appendChild(btn);
+    });
+
+    document.getElementById("queryForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const q = inputEl.value.trim();
+      if (q) askQuery(q);
+    });
+
+    async function askQuery(query) {
+      askBtn.disabled = true;
+      askBtn.textContent = "Searching...";
+      try {
+        const res = await fetch("/api/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+        renderLiveResult(data);
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = "Ask RAG";
+      }
+    }
+
+    function renderLiveResult(data) {
+      const wrap = document.getElementById("liveResult");
+      wrap.style.display = "grid";
+
+      const badgeCls = data.answered ? "ok" : "warn";
+      const badgeText = data.answered ? `Grounded (${data.confidence})` : "Not in Handbook (Abstained)";
+      document.getElementById("liveBadgeRow").innerHTML =
+        `<span class="badge ${badgeCls}">${badgeText}</span> ` +
+        `<span style="font-size:0.8rem; color:var(--muted);">Mode: ${data.mode}</span>`;
+
+      document.getElementById("liveAnswer").textContent = data.answer;
+
+      const citWrap = document.getElementById("liveCitations");
+      citWrap.innerHTML = "";
+      (data.citations || []).forEach(c => {
+        const box = document.createElement("div");
+        box.className = "citation-box";
+        const title = document.createElement("div");
+        title.className = "citation-title";
+        title.textContent = `Source Excerpt — Page ${c.page} | ${c.section}`;
+        const body = document.createElement("div");
+        body.textContent = c.text;
+        box.appendChild(title);
+        box.appendChild(body);
+        citWrap.appendChild(box);
+      });
+
+      const hitsWrap = document.getElementById("liveHits");
+      hitsWrap.innerHTML = "";
+      (data.retrieved || []).forEach(h => {
+        const pct = Math.min(100, Math.round(h.score * 160));
+        const item = document.createElement("div");
+        item.className = "hit-item";
+        item.innerHTML =
+          `<div class="hit-head"><span>Page ${h.page} · ${escapeHtml(h.section)}</span><span>${h.score}</span></div>` +
+          `<div class="hit-sub">cosine=${h.cosine_sim} · matched: ${escapeHtml((h.matched_terms || []).join(", ") || "none")}</div>` +
+          `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+        hitsWrap.appendChild(item);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    async function loadInitialData() {
+      const [healthRes, assessRes, policyRes] = await Promise.all([
+        fetch("/api/health").then(r => r.json()),
+        fetch("/api/assessment").then(r => r.json()),
+        fetch("/api/policies").then(r => r.json())
+      ]);
+
+      document.getElementById("corpusPill").textContent =
+        `${healthRes.pages_indexed} Pages Indexed · ${healthRes.policy_pages.length} Policy Sections`;
+
+      const grid = document.getElementById("assessmentGrid");
+      grid.innerHTML = "";
+      (assessRes.items || []).forEach(item => {
+        const card = document.createElement("div");
+        card.className = "qa-card";
+        const badgeCls = item.answered ? "ok" : "warn";
+        const badgeTxt = item.answered ? `Page ${(item.citations[0] || {}).page}` : "Not in Handbook";
+
+        card.innerHTML = `
+          <div>
+            <div class="qa-top">
+              <div><span class="qid">${escapeHtml(item.id)}</span> &middot; <span class="qa-topic">${escapeHtml(item.topic)}</span></div>
+              <span class="badge ${badgeCls}">${escapeHtml(badgeTxt)}</span>
+            </div>
+            <div class="qa-q">${escapeHtml(item.query)}</div>
+          </div>
+          <div class="qa-a">${escapeHtml(item.answer)}</div>
+          <div class="qa-foot">
+            <span>Confidence: ${escapeHtml(item.confidence)}</span>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn copy-btn" type="button">Copy Answer</button>
+              <button class="mini-btn inspect-btn" type="button">Inspect</button>
+            </div>
+          </div>
+        `;
+        card.querySelector(".copy-btn").onclick = async btnEv => {
+          await navigator.clipboard.writeText(item.answer);
+          const btn = btnEv.currentTarget;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy Answer"; }, 1200);
+        };
+        card.querySelector(".inspect-btn").onclick = () => {
+          inputEl.value = item.query;
+          askQuery(item.query);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        grid.appendChild(card);
+      });
+
+      const pGrid = document.getElementById("policyGrid");
+      pGrid.innerHTML = "";
+      (policyRes.policies || []).forEach(p => {
+        const card = document.createElement("div");
+        card.className = "policy-card";
+        card.innerHTML = `
+          <div class="policy-page">Page ${p.page} of 50</div>
+          <div class="policy-title">${escapeHtml(p.section)}</div>
+          <div class="policy-body">${escapeHtml(p.body)}</div>
+        `;
+        pGrid.appendChild(card);
+      });
+
+      // Pre-populate live search with Q1 on initial page load
+      if (assessRes.items && assessRes.items.length > 0) {
+        inputEl.value = assessRes.items[0].query;
+        renderLiveResult(assessRes.items[0]);
+      }
+    }
+
+    loadInitialData();
+  </script>
+</body>
+</html>

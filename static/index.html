@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mirai Handbook AI | Academic &amp; Hostel Policy Assistant</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: #24324d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-text: #4ade80;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-text: #fbbf24;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(800px 400px at 90% 0%, rgba(129, 140, 248, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .logo-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #061326;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 34px 20px 72px; }
+
+    /* Hero */
+    .hero { text-align: center; max-width: 780px; margin: 0 auto 30px; }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    /* Search Panel */
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      margin-bottom: 24px;
+    }
+    .search-form { display: flex; gap: 10px; }
+    .search-form input {
+      flex: 1;
+      background: #080d1a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-form input:focus { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #041527;
+      border: none;
+      padding: 0 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Live Answer Result */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      margin-bottom: 42px;
+    }
+    @media (max-width: 860px) { .result-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .answer-box { margin: 14px 0 0; font-size: 1rem; white-space: pre-wrap; }
+    .citation-box {
+      margin-top: 16px;
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    .citation-title { color: var(--accent); font-weight: 600; margin-bottom: 6px; font-size: 0.82rem; }
+    .hit-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .hit-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .hit-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight: 600; }
+    .hit-sub { font-size: 0.77rem; color: var(--muted); margin-top: 3px; }
+    .bar-track { height: 5px; background: #080d1a; border-radius: 999px; margin-top: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin: 42px 0 18px;
+      flex-wrap: wrap;
+    }
+    .sec-head h2 { margin: 0; font-size: 1.35rem; letter-spacing: -0.015em; }
+    .sec-head p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    /* Q1-Q5 Assessment Cards */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .qa-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .qa-card:hover { border-color: #3b527c; transform: translateY(-2px); }
+    .qa-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .qid { font-weight: 800; color: var(--accent); font-size: 0.9rem; }
+    .qa-topic { font-size: 0.78rem; color: var(--muted); }
+    .qa-q { font-weight: 600; font-size: 0.95rem; margin: 4px 0 0; }
+    .qa-a {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.87rem;
+      color: #dbeafe;
+      white-space: pre-wrap;
+    }
+    .qa-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+    .mini-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: rgba(56, 189, 248, 0.12); }
+
+    /* Policies Accordion / Cards */
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .policy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .policy-page { font-size: 0.76rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .policy-title { font-size: 0.95rem; font-weight: 700; margin: 4px 0 10px; }
+    .policy-body { font-size: 0.85rem; color: var(--muted); white-space: pre-wrap; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 52px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo-dot">M</div>
+        <span>Mirai Handbook RAG</span>
+      </div>
+      <div class="nav-links">
+        <a href="#ask">Ask AI</a>
+        <a href="#assessment">Q1–Q5 Answers</a>
+        <a href="#policies">Handbook Sections</a>
+        <span class="status-pill" id="corpusPill">Loading index...</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero" id="ask">
+      <h1>Ask the <span>Academic &amp; Hostel Handbook</span></h1>
+      <p>Retrieves grounded answers directly from the 50-page Mirai School of Technology handbook with exact page citations and zero hallucination.</p>
+    </section>
+
+    <section class="search-card">
+      <form class="search-form" id="queryForm">
+        <input id="queryInput" type="text" placeholder="Ask about attendance marks, medical leave, student clubs, late fees, or campus rules..." required />
+        <button class="btn-primary" id="askBtn" type="submit">Ask RAG</button>
+      </form>
+      <div class="chips" id="quickChips"></div>
+    </section>
+
+    <section class="result-grid" id="liveResult" style="display:none;">
+      <div class="panel">
+        <div id="liveBadgeRow"></div>
+        <div class="answer-box" id="liveAnswer"></div>
+        <div id="liveCitations"></div>
+      </div>
+      <div class="panel">
+        <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">Top Retrieved Pages (TF-IDF + Cosine)</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Shows why the system answered or abstained.</div>
+        <div id="liveHits"></div>
+      </div>
+    </section>
+
+    <section id="assessment">
+      <div class="sec-head">
+        <div>
+          <h2>Assessment Questions &amp; Live RAG Answers (Q1 – Q5)</h2>
+          <p>Evaluated live against the 50-page corpus. Missing topics cleanly abstain instead of guessing.</p>
+        </div>
+      </div>
+      <div class="qa-grid" id="assessmentGrid"></div>
+    </section>
+
+    <section id="policies">
+      <div class="sec-head">
+        <div>
+          <h2>Handbook Substantive Policy Sections</h2>
+          <p>The 5 explicit rule sections verified inside the 50-page handbook.</p>
+        </div>
+      </div>
+      <div class="policy-grid" id="policyGrid"></div>
+    </section>
+
+    <footer>
+      Mirai School of Technology &middot; Retrieval-Augmented Generation (TF-IDF + Grounding Verification)
+    </footer>
+  </main>
+
+  <script>
+    const QUICK_TOPICS = [
+      { label: "72% Attendance (Q1)", q: "I have 72% attendance this semester. How many attendance marks will I receive, and am I eligible to appear for the final examination?" },
+      { label: "Medical Leave (Q2)", q: "Within how many days after recovery must a student submit supporting documents for Medical Leave? What happens if the documents are submitted after this period?" },
+      { label: "Pool & Squash Fee (Q3)", q: "What is the monthly subscription fee for using the campus swimming pool and indoor squash court?" },
+      { label: "New Student Club (Q4)", q: "What minimum percentage of batch-student support is required to propose a new student club, and which authority reviews the proposal first?" },
+      { label: "Wi-Fi Password (Q5)", q: "What is the default WPA2 password for the Mirai_Student_5G campus Wi-Fi network?" },
+      { label: "Late Fee Policy", q: "What is the late fee per day for pending dues before examination week?" },
+      { label: "Hackathon Dress Code", q: "What is the dress code for hackathons and external competitions?" }
+    ];
+
+    const chipsEl = document.getElementById("quickChips");
+    const inputEl = document.getElementById("queryInput");
+    const askBtn = document.getElementById("askBtn");
+
+    QUICK_TOPICS.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = item.label;
+      btn.onclick = () => {
+        inputEl.value = item.q;
+        askQuery(item.q);
+      };
+      chipsEl.appendChild(btn);
+    });
+
+    document.getElementById("queryForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const q = inputEl.value.trim();
+      if (q) askQuery(q);
+    });
+
+    async function askQuery(query) {
+      askBtn.disabled = true;
+      askBtn.textContent = "Searching...";
+      try {
+        const res = await fetch("/api/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+        renderLiveResult(data);
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = "Ask RAG";
+      }
+    }
+
+    function renderLiveResult(data) {
+      const wrap = document.getElementById("liveResult");
+      wrap.style.display = "grid";
+
+      const badgeCls = data.answered ? "ok" : "warn";
+      const badgeText = data.answered ? `Grounded (${data.confidence})` : "Not in Handbook (Abstained)";
+      document.getElementById("liveBadgeRow").innerHTML =
+        `<span class="badge ${badgeCls}">${badgeText}</span> ` +
+        `<span style="font-size:0.8rem; color:var(--muted);">Mode: ${data.mode}</span>`;
+
+      document.getElementById("liveAnswer").textContent = data.answer;
+
+      const citWrap = document.getElementById("liveCitations");
+      citWrap.innerHTML = "";
+      (data.citations || []).forEach(c => {
+        const box = document.createElement("div");
+        box.className = "citation-box";
+        const title = document.createElement("div");
+        title.className = "citation-title";
+        title.textContent = `Source Excerpt — Page ${c.page} | ${c.section}`;
+        const body = document.createElement("div");
+        body.textContent = c.text;
+        box.appendChild(title);
+        box.appendChild(body);
+        citWrap.appendChild(box);
+      });
+
+      const hitsWrap = document.getElementById("liveHits");
+      hitsWrap.innerHTML = "";
+      (data.retrieved || []).forEach(h => {
+        const pct = Math.min(100, Math.round(h.score * 160));
+        const item = document.createElement("div");
+        item.className = "hit-item";
+        item.innerHTML =
+          `<div class="hit-head"><span>Page ${h.page} · ${escapeHtml(h.section)}</span><span>${h.score}</span></div>` +
+          `<div class="hit-sub">cosine=${h.cosine_sim} · matched: ${escapeHtml((h.matched_terms || []).join(", ") || "none")}</div>` +
+          `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+        hitsWrap.appendChild(item);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    async function loadInitialData() {
+      const [healthRes, assessRes, policyRes] = await Promise.all([
+        fetch("/api/health").then(r => r.json()),
+        fetch("/api/assessment").then(r => r.json()),
+        fetch("/api/policies").then(r => r.json())
+      ]);
+
+      document.getElementById("corpusPill").textContent =
+        `${healthRes.pages_indexed} Pages Indexed · ${healthRes.policy_pages.length} Policy Sections`;
+
+      const grid = document.getElementById("assessmentGrid");
+      grid.innerHTML = "";
+      (assessRes.items || []).forEach(item => {
+        const card = document.createElement("div");
+        card.className = "qa-card";
+        const badgeCls = item.answered ? "ok" : "warn";
+        const badgeTxt = item.answered ? `Page ${(item.citations[0] || {}).page}` : "Not in Handbook";
+
+        card.innerHTML = `
+          <div>
+            <div class="qa-top">
+              <div><span class="qid">${escapeHtml(item.id)}</span> &middot; <span class="qa-topic">${escapeHtml(item.topic)}</span></div>
+              <span class="badge ${badgeCls}">${escapeHtml(badgeTxt)}</span>
+            </div>
+            <div class="qa-q">${escapeHtml(item.query)}</div>
+          </div>
+          <div class="qa-a">${escapeHtml(item.answer)}</div>
+          <div class="qa-foot">
+            <span>Confidence: ${escapeHtml(item.confidence)}</span>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn copy-btn" type="button">Copy Answer</button>
+              <button class="mini-btn inspect-btn" type="button">Inspect</button>
+            </div>
+          </div>
+        `;
+        card.querySelector(".copy-btn").onclick = async btnEv => {
+          await navigator.clipboard.writeText(item.answer);
+          const btn = btnEv.currentTarget;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy Answer"; }, 1200);
+        };
+        card.querySelector(".inspect-btn").onclick = () => {
+          inputEl.value = item.query;
+          askQuery(item.query);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        grid.appendChild(card);
+      });
+
+      const pGrid = document.getElementById("policyGrid");
+      pGrid.innerHTML = "";
+      (policyRes.policies || []).forEach(p => {
+        const card = document.createElement("div");
+        card.className = "policy-card";
+        card.innerHTML = `
+          <div class="policy-page">Page ${p.page} of 50</div>
+          <div class="policy-title">${escapeHtml(p.section)}</div>
+          <div class="policy-body">${escapeHtml(p.body)}</div>
+        `;
+        pGrid.appendChild(card);
+      });
+
+      // Pre-populate live search with Q1 on initial page load
+      if (assessRes.items && assessRes.items.length > 0) {
+        inputEl.value = assessRes.items[0].query;
+        renderLiveResult(assessRes.items[0]);
+      }
+    }
+
+    loadInitialData();
+  </script>
+</body>
+</html>
